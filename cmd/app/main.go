@@ -2,9 +2,9 @@
 package main
 
 import (
-	"fmt"
 	"log"
 
+	"github.com/ssimon88/ws-chat-backend/internal/app"
 	"github.com/ssimon88/ws-chat-backend/pkg/config"
 )
 
@@ -14,7 +14,5 @@ func main() {
 		log.Fatal(err)
 	}
 
-	fmt.Println(cfg.App.Name)
-	fmt.Println(cfg.App.Version)
-	fmt.Println(cfg.Logger.Level)
+	app.Run(cfg)
 }
