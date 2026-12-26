@@ -24,6 +24,7 @@ func Run(cfg *config.Config) {
 		database.WithLifetime(cfg.Database.Lifetime),
 		database.WithIdleConns(cfg.Database.MaxIdle),
 		database.WithMaxConns(cfg.Database.MaxOpen),
+		database.WithTimeout(cfg.Database.Timeout),
 	)
 	if err != nil {
 		log.Fatal("%v", err)

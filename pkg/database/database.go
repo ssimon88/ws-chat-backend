@@ -54,23 +54,24 @@ func New(parentCtx context.Context, log logger.Interface, opts ...option) (*serv
 		notify: make(chan error, 1),
 
 		parentCtx: parentCtx,
+		log:       log,
 	}
 
 	for _, opt := range opts {
 		opt(&s)
 	}
 
-	db, err := sql.Open("pgx", s.url)
+	var err error
+
+	s.DB, err = sql.Open("pgx", s.url)
 	if err != nil {
 		return nil, fmt.Errorf("database - New - Open: %w", err)
 	}
 
-	db.SetConnMaxIdleTime(time.Duration(s.idletime) * time.Second)
-	db.SetConnMaxLifetime(time.Duration(s.lifetime) * time.Second)
-	db.SetMaxOpenConns(s.max)
-	db.SetMaxIdleConns(s.idle)
-
-	s.DB = db
+	s.DB.SetConnMaxIdleTime(time.Duration(s.idletime) * time.Second)
+	s.DB.SetConnMaxLifetime(time.Duration(s.lifetime) * time.Second)
+	s.DB.SetMaxOpenConns(s.max)
+	s.DB.SetMaxIdleConns(s.idle)
 
 	s.eg, _ = errgroup.WithContext(context.Background())
 
@@ -80,12 +81,14 @@ func New(parentCtx context.Context, log logger.Interface, opts ...option) (*serv
 func (s *server) Connect() {
 	s.eg.Go(func() error {
 		for {
+			s.log.Info("database - Connect - PingContext: trying to connect")
 			pingCtx, cancel := context.WithCancel(context.Background())
 
 			err := s.DB.PingContext(pingCtx)
 			cancel()
 
 			if err == nil {
+				s.log.Info("database - Connect - PingContext: success to connect")
 				return nil
 			}
 
@@ -98,7 +101,6 @@ func (s *server) Connect() {
 				close(s.notify)
 				return err
 			case <-pingCtx.Done():
-				s.log.Info("database - Connect - PingContext: trying to connect")
 			}
 
 		}

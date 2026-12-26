@@ -31,3 +31,9 @@ func WithIdleConns(maxIdle int) option {
 		s.idle = maxIdle
 	}
 }
+
+func WithTimeout(second int) option {
+	return func(s *server) {
+		s.timeout = second
+	}
+}
