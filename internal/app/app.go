@@ -2,10 +2,44 @@
 package app
 
 import (
+	"context"
+	"os"
+	"os/signal"
+	"syscall"
+
 	"github.com/ssimon88/ws-chat-backend/pkg/config"
+	"github.com/ssimon88/ws-chat-backend/pkg/database"
 	"github.com/ssimon88/ws-chat-backend/pkg/logger"
 )
 
 func Run(cfg *config.Config) {
 	log := logger.New(cfg.Logger.Level)
+
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGKILL, syscall.SIGTERM)
+	defer stop()
+
+	db, err := database.New(ctx, log,
+		database.WithURL(cfg.Database.URL),
+		database.WithIdleTime(cfg.Database.IdleTime),
+		database.WithLifetime(cfg.Database.Lifetime),
+		database.WithIdleConns(cfg.Database.MaxIdle),
+		database.WithMaxConns(cfg.Database.MaxOpen),
+	)
+	if err != nil {
+		log.Fatal("%v", err)
+		os.Exit(1)
+	}
+
+	db.Connect()
+
+	select {
+	case <-ctx.Done():
+		log.Error("app - Run - signal.Notify: %v", context.Cause(ctx))
+	case err = <-db.Notify():
+		log.Error("app - Run - db.Notify: %v", err)
+	}
+
+	if err := db.Disconnect(); err != nil {
+		log.Error("app - Run - db.Disconnect: %v", err)
+	}
 }

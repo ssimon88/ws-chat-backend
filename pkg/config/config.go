@@ -9,8 +9,9 @@ import (
 )
 
 type Config struct {
-	App    app    `yaml:"app"`
-	Logger logger `yaml:"logger"`
+	App      app      `yaml:"app"`
+	Logger   logger   `yaml:"logger"`
+	Database database `yaml:"database"`
 }
 
 type app struct {
@@ -20,6 +21,17 @@ type app struct {
 
 type logger struct {
 	Level string `yaml:"level"`
+}
+
+type database struct {
+	URL string `yaml:"url"`
+
+	IdleTime int `yaml:"idleTime"`
+	Lifetime int `yaml:"lifetime"`
+	MaxOpen  int `yaml:"maxOpen"`
+	MaxIdle  int `yaml:"maxIdle"`
+
+	Timeout int `yaml:"timeout"`
 }
 
 func New(path string) (*Config, error) {
