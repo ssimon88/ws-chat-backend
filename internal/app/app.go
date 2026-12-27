@@ -7,6 +7,7 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/ssimon88/ws-chat-backend/internal/controller/restapi"
 	userrepository "github.com/ssimon88/ws-chat-backend/internal/repository/user"
 	authusecase "github.com/ssimon88/ws-chat-backend/internal/usecase/auth"
 	"github.com/ssimon88/ws-chat-backend/pkg/config"
@@ -49,6 +50,9 @@ func Run(cfg *config.Config) {
 		httpserver.WithPort(cfg.HTTPServer.Port),
 		httpserver.WithShutdownTimeout(cfg.HTTPServer.ShutdownTimeout),
 	)
+
+	restapi.New(log, httpServer.App, authUseCase)
+
 	httpServer.Start()
 
 	select {

@@ -35,7 +35,7 @@ func (j *jwtManager) GenerateToken(userID int64) (string, error) {
 	},
 	)
 
-	tokenString, err := token.SignedString(j.secret)
+	tokenString, err := token.SignedString([]byte(j.secret))
 	if err != nil {
 		return "", err
 	}

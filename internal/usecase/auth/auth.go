@@ -38,7 +38,7 @@ func (a *auth) SignIn(ctx context.Context, username, password string) (string, e
 
 	tokenString, err := a.jwt.GenerateToken(user.ID)
 	if err != nil {
-		return "", fmt.Errorf("%w: username or password is wrong", entity.ErrNotFound)
+		return "", fmt.Errorf("%w: failed when generate token", entity.ErrInternalServer)
 	}
 
 	return tokenString, nil
@@ -54,9 +54,14 @@ func (a *auth) SignUp(ctx context.Context, username, password string) error {
 		return fmt.Errorf("%w: username already in use", entity.ErrConflict)
 	}
 
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		return fmt.Errorf("%w: error when trying to hash password", entity.ErrBadRequest)
+	}
+
 	user := entity.User{
 		Username:  username,
-		Password:  password,
+		Password:  string(hashedPassword),
 		CreatedAt: time.Now(),
 		UpdatedAt: time.Now(),
 	}
