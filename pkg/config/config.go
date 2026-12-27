@@ -13,6 +13,7 @@ type Config struct {
 	Logger     logger     `yaml:"logger"`
 	Database   database   `yaml:"database"`
 	HTTPServer httpserver `yaml:"httpserver"`
+	Token      token      `yaml:"token"`
 }
 
 type app struct {
@@ -33,6 +34,11 @@ type database struct {
 	MaxIdle  int `yaml:"maxIdle"`
 
 	Timeout int `yaml:"timeout"`
+}
+
+type token struct {
+	Secret  string `yaml:"secret"`
+	Expires int    `yaml:"expires"`
 }
 
 type httpserver struct {

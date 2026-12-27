@@ -7,9 +7,12 @@ import (
 	"os/signal"
 	"syscall"
 
+	userrepository "github.com/ssimon88/ws-chat-backend/internal/repository/user"
+	authusecase "github.com/ssimon88/ws-chat-backend/internal/usecase/auth"
 	"github.com/ssimon88/ws-chat-backend/pkg/config"
 	"github.com/ssimon88/ws-chat-backend/pkg/database"
 	"github.com/ssimon88/ws-chat-backend/pkg/httpserver"
+	"github.com/ssimon88/ws-chat-backend/pkg/jwt"
 	"github.com/ssimon88/ws-chat-backend/pkg/logger"
 )
 
@@ -33,6 +36,12 @@ func Run(cfg *config.Config) {
 	}
 
 	db.Connect()
+
+	jwtManager := jwt.New(cfg.Token.Secret, cfg.App.Name, cfg.Token.Expires)
+
+	userRepository := userrepository.New(db.DB)
+
+	authUseCase := authusecase.New(jwtManager, userRepository)
 
 	httpServer := httpserver.New(log,
 		httpserver.WithName(cfg.App.Name),

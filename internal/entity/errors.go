@@ -3,4 +3,8 @@ package entity
 
 import "errors"
 
-var ErrInternalServer = errors.New("internal server error")
+var (
+	ErrInternalServer = errors.New("internal server error")
+	ErrNotFound       = errors.New("not found")
+	ErrConflict       = errors.New("conflict: ")
+)
