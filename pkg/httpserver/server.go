@@ -63,7 +63,9 @@ func New(log logger.Interface, opts ...option) *server {
 
 func (s *server) Start() {
 	s.eg.Go(func() error {
-		if err := s.App.Listen(s.address, fiber.ListenConfig{}); err != nil {
+		if err := s.App.Listen(s.address, fiber.ListenConfig{
+			DisableStartupMessage: true,
+		}); err != nil {
 			s.notify <- err
 			close(s.notify)
 			return err
@@ -72,7 +74,7 @@ func (s *server) Start() {
 		return nil
 	})
 
-	s.log.Info("httpserver - Start - http server is started")
+	s.log.Info("httpserver - Start - http server is running %s", s.address)
 }
 
 func (s *server) Shutdown() error {

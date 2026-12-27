@@ -9,9 +9,10 @@ import (
 )
 
 type Config struct {
-	App      app      `yaml:"app"`
-	Logger   logger   `yaml:"logger"`
-	Database database `yaml:"database"`
+	App        app        `yaml:"app"`
+	Logger     logger     `yaml:"logger"`
+	Database   database   `yaml:"database"`
+	HTTPServer httpserver `yaml:"httpserver"`
 }
 
 type app struct {
@@ -32,6 +33,12 @@ type database struct {
 	MaxIdle  int `yaml:"maxIdle"`
 
 	Timeout int `yaml:"timeout"`
+}
+
+type httpserver struct {
+	Host            string `yaml:"host"`
+	Port            string `yaml:"port"`
+	ShutdownTimeout int    `yaml:"shutdownTimeout"`
 }
 
 func New(path string) (*Config, error) {
