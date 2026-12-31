@@ -28,4 +28,5 @@ func New(log logger.Interface, app *fiber.App, jwt jwt.Interface, authUseCase us
 	userGroup := protected.Group("/users")
 	userGroup.Post("/search", userHandler.Search)
 	userGroup.Post("/rename", userHandler.Rename)
+	userGroup.Post("/change/password", userHandler.ChangePassword)
 }

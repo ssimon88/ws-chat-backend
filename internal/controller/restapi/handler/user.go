@@ -68,3 +68,24 @@ func (u *userH) Rename(ctx fiber.Ctx) error {
 
 	return response.New(ctx, fiber.StatusOK, nil)
 }
+
+func (u *userH) ChangePassword(ctx fiber.Ctx) error {
+	userID := ctx.Locals("userID").(int64)
+	req := request.UserChangePassword{}
+	if err := ctx.Bind().JSON(&req); err != nil {
+		u.log.Debug("%s", err)
+		return response.NewError(ctx, entity.ErrBadRequest)
+	}
+
+	if err := u.validate.Struct(req); err != nil {
+		u.log.Debug("%s", err)
+		return response.NewError(ctx, entity.ErrBadRequest)
+	}
+
+	if err := u.userUseCase.ChangePassword(ctx, userID, req.PreviousPassword, req.NewPassword); err != nil {
+		u.log.Debug("%s", err)
+		return response.NewError(ctx, err)
+	}
+
+	return response.New(ctx, fiber.StatusOK, nil)
+}
