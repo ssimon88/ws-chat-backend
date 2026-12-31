@@ -10,6 +10,7 @@ import (
 	"github.com/ssimon88/ws-chat-backend/internal/controller/restapi"
 	userrepository "github.com/ssimon88/ws-chat-backend/internal/repository/user"
 	authusecase "github.com/ssimon88/ws-chat-backend/internal/usecase/auth"
+	userusecase "github.com/ssimon88/ws-chat-backend/internal/usecase/user"
 	"github.com/ssimon88/ws-chat-backend/pkg/config"
 	"github.com/ssimon88/ws-chat-backend/pkg/database"
 	"github.com/ssimon88/ws-chat-backend/pkg/httpserver"
@@ -43,6 +44,7 @@ func Run(cfg *config.Config) {
 	userRepository := userrepository.New(db.DB)
 
 	authUseCase := authusecase.New(jwtManager, userRepository)
+	userUseCase := userusecase.New(userRepository)
 
 	httpServer := httpserver.New(log,
 		httpserver.WithName(cfg.App.Name),
@@ -51,7 +53,7 @@ func Run(cfg *config.Config) {
 		httpserver.WithShutdownTimeout(cfg.HTTPServer.ShutdownTimeout),
 	)
 
-	restapi.New(log, httpServer.App, authUseCase)
+	restapi.New(log, httpServer.App, jwtManager, authUseCase, userUseCase)
 
 	httpServer.Start()
 

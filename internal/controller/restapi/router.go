@@ -5,18 +5,29 @@ import (
 	"github.com/go-playground/validator/v10"
 	"github.com/gofiber/fiber/v3"
 	"github.com/ssimon88/ws-chat-backend/internal/controller/restapi/handler"
+	"github.com/ssimon88/ws-chat-backend/internal/controller/restapi/middleware"
 	"github.com/ssimon88/ws-chat-backend/internal/usecase"
+	"github.com/ssimon88/ws-chat-backend/pkg/jwt"
 	"github.com/ssimon88/ws-chat-backend/pkg/logger"
 )
 
-func New(log logger.Interface, app *fiber.App, authUseCase usecase.Auth) {
+func New(log logger.Interface, app *fiber.App, jwt jwt.Interface, authUseCase usecase.Auth, userUseCase usecase.User) {
 	validate := validator.New()
 
 	authHandler := handler.NewAuthHandler(log, validate, authUseCase)
+	userHandler := handler.NewUserHandler(validate, userUseCase)
 
-	apiGroup := app.Group("/api")
+	apiGroup := app.Group("/api", middleware.Logger(log))
 
 	authGroup := apiGroup.Group("/auth")
 	authGroup.Post("/sign-in", authHandler.SignIn)
 	authGroup.Post("/sign-up", authHandler.SingUp)
+
+	protected := apiGroup.Group("", middleware.Auth(jwt))
+
+	userGroup := protected.Group("/users")
+	userGroup.Get("", func(ctx fiber.Ctx) error {
+		return ctx.SendString("pong")
+	})
+	userGroup.Post("/search", userHandler.Search)
 }
