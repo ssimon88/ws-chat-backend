@@ -15,7 +15,7 @@ func New(log logger.Interface, app *fiber.App, jwt jwt.Interface, authUseCase us
 	validate := validator.New()
 
 	authHandler := handler.NewAuthHandler(log, validate, authUseCase)
-	userHandler := handler.NewUserHandler(validate, userUseCase)
+	userHandler := handler.NewUserHandler(log, validate, userUseCase)
 
 	apiGroup := app.Group("/api", middleware.Logger(log))
 
@@ -26,8 +26,6 @@ func New(log logger.Interface, app *fiber.App, jwt jwt.Interface, authUseCase us
 	protected := apiGroup.Group("", middleware.Auth(jwt))
 
 	userGroup := protected.Group("/users")
-	userGroup.Get("", func(ctx fiber.Ctx) error {
-		return ctx.SendString("pong")
-	})
 	userGroup.Post("/search", userHandler.Search)
+	userGroup.Post("/rename", userHandler.Rename)
 }

@@ -9,15 +9,17 @@ import (
 	"github.com/ssimon88/ws-chat-backend/internal/controller/restapi/response"
 	"github.com/ssimon88/ws-chat-backend/internal/entity"
 	"github.com/ssimon88/ws-chat-backend/internal/usecase"
+	"github.com/ssimon88/ws-chat-backend/pkg/logger"
 )
 
 type userH struct {
+	log         logger.Interface
 	validate    *validator.Validate
 	userUseCase usecase.User
 }
 
-func NewUserHandler(validate *validator.Validate, userUseCase usecase.User) *userH {
-	return &userH{validate: validate, userUseCase: userUseCase}
+func NewUserHandler(log logger.Interface, validate *validator.Validate, userUseCase usecase.User) *userH {
+	return &userH{log: log, validate: validate, userUseCase: userUseCase}
 }
 
 func (u *userH) Search(ctx fiber.Ctx) error {
@@ -43,4 +45,26 @@ func (u *userH) Search(ctx fiber.Ctx) error {
 	}
 
 	return response.New(ctx, fiber.StatusOK, res)
+}
+
+func (u *userH) Rename(ctx fiber.Ctx) error {
+	userID := ctx.Locals("userID").(int64)
+
+	req := request.UserRename{}
+	if err := ctx.Bind().JSON(&req); err != nil {
+		u.log.Info("%s", err)
+		return response.NewError(ctx, entity.ErrBadRequest)
+	}
+
+	if err := u.validate.Struct(req); err != nil {
+		u.log.Info("%s", err)
+		return response.NewError(ctx, entity.ErrBadRequest)
+	}
+
+	if err := u.userUseCase.Rename(ctx, userID, req.NewUsername); err != nil {
+		u.log.Info("%s", err)
+		return response.NewError(ctx, err)
+	}
+
+	return response.New(ctx, fiber.StatusOK, nil)
 }

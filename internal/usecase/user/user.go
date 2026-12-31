@@ -32,14 +32,18 @@ func (u *userUC) Search(ctx context.Context, username string) (entity.User, erro
 	return user, nil
 }
 
-func (u *userUC) Rename(ctx context.Context, preUsername, newUsername string) error {
-	user, err := u.userRepo.GetByUsername(ctx, preUsername)
+func (u *userUC) Rename(ctx context.Context, id int64, newUsername string) error {
+	user, err := u.userRepo.GetByID(ctx, id)
 	if err != nil {
 		return err
 	}
 
 	if user == (entity.User{}) {
 		return fmt.Errorf("%w: user not found", entity.ErrNotFound)
+	}
+
+	if user.Username == newUsername {
+		return nil
 	}
 
 	if err := u.userRepo.UpdateUsername(ctx, user.ID, newUsername); err != nil {

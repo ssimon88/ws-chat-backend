@@ -73,7 +73,13 @@ func (u *user) GetByID(ctx context.Context, id int64) (entity.User, error) {
 	query := "SELECT id, username, password, created_at, updated_at FROM users WHERE id = $1"
 
 	var user entity.User
-	if err := u.db.QueryRowContext(ctx, query, id).Scan(&user); err != nil {
+	if err := u.db.QueryRowContext(ctx, query, id).Scan(
+		&user.ID,
+		&user.Username,
+		&user.Password,
+		&user.CreatedAt,
+		&user.UpdatedAt,
+	); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return entity.User{}, nil
 		}

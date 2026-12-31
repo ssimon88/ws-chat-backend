@@ -2,8 +2,8 @@
 package request
 
 type SignIn struct {
-	Username string `json:"username" validate:"required"`
-	Password string `json:"password" validate:"required"`
+	Username string `json:"username" validate:"required,max=16"`
+	Password string `json:"password" validate:"required,max=60"`
 }
 
 type SignUp struct {

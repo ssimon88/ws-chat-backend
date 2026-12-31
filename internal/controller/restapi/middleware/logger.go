@@ -18,7 +18,6 @@ func Logger(log logger.Interface) fiber.Handler {
 		req.WriteString(strconv.Itoa(ctx.StatusCode()))
 		req.WriteString(" ")
 		req.WriteString(ctx.Path())
-
 		log.Info("%s", req.String())
 
 		return err

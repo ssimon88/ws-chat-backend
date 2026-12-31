@@ -14,6 +14,6 @@ type Auth interface {
 
 type User interface {
 	Search(ctx context.Context, username string) (entity.User, error)
-	Rename(ctx context.Context, preUsername, newUsername string) error
+	Rename(ctx context.Context, id int64, newUsername string) error
 	ChangePassword(ctx context.Context, id int64, prePassword, newPassword string) error
 }
