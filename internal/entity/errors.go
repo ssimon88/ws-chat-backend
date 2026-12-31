@@ -9,4 +9,5 @@ var (
 	ErrConflict       = errors.New("conflict: ")
 	ErrBadRequest     = errors.New("bad request")
 	ErrUnauthorized   = errors.New("unauthorized")
+	ErrNotAcceptable  = errors.New("not acceptable")
 )

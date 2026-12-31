@@ -52,6 +52,11 @@ func NewError(ctx fiber.Ctx, err error) error {
 		httpErr.Message = err.Error()
 	}
 
+	if errors.Is(err, entity.ErrNotAcceptable) {
+		httpErr.Code = fiber.StatusNotAcceptable
+		httpErr.Message = err.Error()
+	}
+
 	return ctx.Status(httpErr.Code).JSON(response{
 		Success: false,
 		Error:   httpErr,
