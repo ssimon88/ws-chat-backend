@@ -39,6 +39,16 @@ func (u *user) UpdateUsername(ctx context.Context, id int64, username string) er
 	return nil
 }
 
+func (u *user) UpdatePassword(ctx context.Context, id int64, password string) error {
+	query := "UPDATE users SET password = $2 WHERE id = $1"
+
+	if _, err := u.db.ExecContext(ctx, query, id, password); err != nil {
+		return err
+	}
+
+	return nil
+}
+
 func (u *user) GetByUsername(ctx context.Context, username string) (entity.User, error) {
 	query := "SELECT id, username, password, created_at, updated_at FROM users WHERE username = $1"
 
