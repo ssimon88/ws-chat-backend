@@ -32,6 +32,6 @@ func New(log logger.Interface, app *fiber.App, jwt jwt.Interface, authUseCase us
 	userGroup.Post("/change/password", userHandler.ChangePassword)
 
 	chatGroup := protected.Group("/chats")
-	chatGroup.Post("/create", chatHandler.Create)
+	chatGroup.Post("/open", chatHandler.Open)
 	chatGroup.Post("/remove", chatHandler.Remove)
 }

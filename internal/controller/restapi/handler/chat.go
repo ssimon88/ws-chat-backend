@@ -25,7 +25,7 @@ func NewChatHandler(log logger.Interface, validate *validator.Validate, chatUsec
 	}
 }
 
-func (h *chatH) Create(ctx fiber.Ctx) error {
+func (h *chatH) Open(ctx fiber.Ctx) error {
 	userID := ctx.Locals("userID").(int64)
 
 	req := request.ChatCreate{}

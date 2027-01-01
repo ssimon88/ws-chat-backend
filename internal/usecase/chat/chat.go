@@ -12,14 +12,24 @@ import (
 )
 
 type chatUC struct {
+	userRepo repository.User
 	chatRepo repository.Chat
 }
 
-func New(chatRepository repository.Chat) usecase.Chat {
-	return &chatUC{chatRepo: chatRepository}
+func New(userRepository repository.User, chatRepository repository.Chat) usecase.Chat {
+	return &chatUC{userRepo: userRepository, chatRepo: chatRepository}
 }
 
 func (uc *chatUC) Create(ctx context.Context, userID int64, opponentID int64) (entity.Chat, error) {
+	existingUser, err := uc.userRepo.GetByID(ctx, opponentID)
+	if err != nil {
+		return entity.Chat{}, err
+	}
+
+	if existingUser == (entity.User{}) {
+		return entity.Chat{}, fmt.Errorf("%w: user not found", entity.ErrNotFound)
+	}
+
 	lowUserID := min(userID, opponentID)
 	highUserID := max(userID, opponentID)
 

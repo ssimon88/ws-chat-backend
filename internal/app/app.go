@@ -48,7 +48,7 @@ func Run(cfg *config.Config) {
 
 	authUseCase := authusecase.New(jwtManager, userRepository)
 	userUseCase := userusecase.New(userRepository)
-	chatUseCase := chatusecase.New(chatRepository)
+	chatUseCase := chatusecase.New(userRepository, chatRepository)
 
 	httpServer := httpserver.New(log,
 		httpserver.WithName(cfg.App.Name),
