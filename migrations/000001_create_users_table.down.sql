@@ -1,3 +1,3 @@
-DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS users CASCADE;
 
 DROP INDEX IF EXISTS idx_users_username;

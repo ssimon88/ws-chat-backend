@@ -11,11 +11,11 @@ import (
 )
 
 type Interface interface {
-	Debug(message string, args ...any)
-	Info(message string, args ...any)
-	Warn(message string, args ...any)
-	Error(message string, args ...any)
-	Fatal(message string, args ...any)
+	Debug(message ...any)
+	Info(message ...any)
+	Warn(message ...any)
+	Error(message ...any)
+	Fatal(message ...any)
 }
 
 type logger struct {
@@ -49,20 +49,20 @@ func New(level string) Interface {
 	return &logger{log: &log}
 }
 
-func (l *logger) Debug(message string, args ...any) { l.msg(zerolog.DebugLevel, message, args...) }
+func (l *logger) Debug(messages ...any) { l.msg(zerolog.DebugLevel, messages...) }
 
-func (l *logger) Info(message string, args ...any) { l.msg(zerolog.InfoLevel, message, args...) }
+func (l *logger) Info(messages ...any) { l.msg(zerolog.InfoLevel, messages...) }
 
-func (l *logger) Warn(message string, args ...any) { l.msg(zerolog.WarnLevel, message, args...) }
+func (l *logger) Warn(messages ...any) { l.msg(zerolog.WarnLevel, messages...) }
 
-func (l *logger) Error(message string, args ...any) { l.msg(zerolog.ErrorLevel, message, args...) }
+func (l *logger) Error(messages ...any) { l.msg(zerolog.ErrorLevel, messages...) }
 
-func (l *logger) Fatal(message string, args ...any) { l.msg(zerolog.FatalLevel, message, args...) }
+func (l *logger) Fatal(messages ...any) { l.msg(zerolog.FatalLevel, messages...) }
 
-func (l *logger) msg(level zerolog.Level, message string, args ...any) {
-	if len(args) == 0 {
-		l.log.WithLevel(level).Msg(message)
+func (l *logger) msg(level zerolog.Level, messages ...any) {
+	if len(messages) == 1 {
+		l.log.WithLevel(level).Msg(messages[0].(string))
 	} else {
-		l.log.WithLevel(level).Msgf(message, args...)
+		l.log.WithLevel(level).Msgf(messages[0].(string), messages[1:])
 	}
 }
