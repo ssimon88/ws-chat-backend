@@ -1,0 +1,47 @@
+// Package chat
+package chat
+
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"github.com/ssimon88/ws-chat-backend/internal/entity"
+	"github.com/ssimon88/ws-chat-backend/internal/repository"
+	"github.com/ssimon88/ws-chat-backend/internal/usecase"
+)
+
+type chatUC struct {
+	chatRepo repository.Chat
+}
+
+func New(chatRepository repository.Chat) usecase.Chat {
+	return &chatUC{chatRepo: chatRepository}
+}
+
+func (uc *chatUC) Create(ctx context.Context, userID int64, opponentID int64) (entity.Chat, error) {
+	lowUserID := min(userID, opponentID)
+	highUserID := max(userID, opponentID)
+
+	if lowUserID == highUserID {
+		return entity.Chat{}, fmt.Errorf("%w: low and high user id should not be equal", entity.ErrBadRequest)
+	}
+
+	if lowUserID > highUserID {
+		return entity.Chat{}, fmt.Errorf("%w: low id should not be greeter than high id", entity.ErrBadRequest)
+	}
+
+	chat := entity.Chat{
+		LowUserID:         lowUserID,
+		LowUserIDDeleted:  false,
+		HighUserID:        highUserID,
+		HighUserIDDeleted: false,
+		CreatedAt:         time.Now(),
+	}
+
+	if err := uc.chatRepo.Store(ctx, userID, &chat); err != nil {
+		return entity.Chat{}, err
+	}
+
+	return chat, nil
+}

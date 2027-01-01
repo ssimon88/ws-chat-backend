@@ -17,3 +17,7 @@ type User interface {
 	Rename(ctx context.Context, id int64, newUsername string) error
 	ChangePassword(ctx context.Context, id int64, prePassword, newPassword string) error
 }
+
+type Chat interface {
+	Create(ctx context.Context, userID int64, oppenentID int64) (entity.Chat, error)
+}

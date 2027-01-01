@@ -11,11 +11,12 @@ import (
 	"github.com/ssimon88/ws-chat-backend/pkg/logger"
 )
 
-func New(log logger.Interface, app *fiber.App, jwt jwt.Interface, authUseCase usecase.Auth, userUseCase usecase.User) {
+func New(log logger.Interface, app *fiber.App, jwt jwt.Interface, authUseCase usecase.Auth, userUseCase usecase.User, chatUseCase usecase.Chat) {
 	validate := validator.New()
 
 	authHandler := handler.NewAuthHandler(log, validate, authUseCase)
 	userHandler := handler.NewUserHandler(log, validate, userUseCase)
+	chatHandler := handler.NewChatHandler(log, validate, chatUseCase)
 
 	apiGroup := app.Group("/api", middleware.Logger(log))
 
@@ -29,4 +30,7 @@ func New(log logger.Interface, app *fiber.App, jwt jwt.Interface, authUseCase us
 	userGroup.Post("/search", userHandler.Search)
 	userGroup.Post("/rename", userHandler.Rename)
 	userGroup.Post("/change/password", userHandler.ChangePassword)
+
+	chatGroup := protected.Group("/chats")
+	chatGroup.Post("/create", chatHandler.Create)
 }
