@@ -86,3 +86,12 @@ func (uc *chatUC) Remove(ctx context.Context, userID, chatID int64) error {
 
 	return nil
 }
+
+func (uc *chatUC) Get(ctx context.Context, userID int64) ([]entity.Chat, error) {
+	chats, err := uc.chatRepo.GetByUserID(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+
+	return chats, nil
+}

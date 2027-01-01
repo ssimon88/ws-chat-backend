@@ -69,3 +69,15 @@ func (h *chatH) Remove(ctx fiber.Ctx) error {
 
 	return response.New(ctx, fiber.StatusOK, nil)
 }
+
+func (h *chatH) Get(ctx fiber.Ctx) error {
+	userID := ctx.Locals("userID").(int64)
+
+	chats, err := h.chatUsecase.Get(ctx, userID)
+	if err != nil {
+		h.log.Debug(err.Error())
+		return response.NewError(ctx, err)
+	}
+
+	return response.New(ctx, fiber.StatusOK, chats)
+}

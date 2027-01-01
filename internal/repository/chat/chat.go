@@ -118,3 +118,44 @@ func (r *chatRepo) Update(ctx context.Context, chat *entity.Chat) error {
 
 	return nil
 }
+
+func (r *chatRepo) GetByUserID(ctx context.Context, userID int64) ([]entity.Chat, error) {
+	query := `
+	SELECT 
+	id, low_user_id, low_user_id_deleted, high_user_id, high_user_id_deleted, created_at
+	FROM chats
+	WHERE 
+	(low_user_id = $1 AND NOT low_user_id_deleted)
+	OR
+	(high_user_id = $1 AND NOT high_user_id_deleted)
+	`
+
+	chats := []entity.Chat{}
+	rows, err := r.db.QueryContext(ctx, query, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rows.Close() }()
+
+	for rows.Next() {
+		chat := entity.Chat{}
+		if err := rows.Scan(
+			&chat.ID,
+			&chat.LowUserID,
+			&chat.LowUserIDDeleted,
+			&chat.HighUserID,
+			&chat.HighUserIDDeleted,
+			&chat.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+
+		chats = append(chats, chat)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return chats, nil
+}
