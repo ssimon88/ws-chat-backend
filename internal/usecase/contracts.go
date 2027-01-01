@@ -20,4 +20,5 @@ type User interface {
 
 type Chat interface {
 	Create(ctx context.Context, userID int64, oppenentID int64) (entity.Chat, error)
+	Remove(ctx context.Context, userID, chatID int64) error
 }

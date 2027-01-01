@@ -63,3 +63,58 @@ func (r *chatRepo) Store(ctx context.Context, userID int64, chat *entity.Chat) e
 
 	return nil
 }
+
+func (r *chatRepo) Delete(ctx context.Context, id int64) error {
+	query := "DELETE FROM chats WHERE id = $1"
+
+	if _, err := r.db.ExecContext(ctx, query, id); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (r *chatRepo) IsUser(ctx context.Context, id, userID int64) (bool, entity.Chat, error) {
+	query := `
+	SELECT id, low_user_id, low_user_id_deleted, high_user_id, high_user_id_deleted, created_at
+	FROM chats 
+	WHERE 
+	(id = $1 AND low_user_id = $2)
+	OR
+	(id = $1 AND high_user_id = $2)
+	`
+
+	chat := entity.Chat{}
+	if err := r.db.QueryRowContext(ctx, query, id, userID).Scan(
+		&chat.ID,
+		&chat.LowUserID,
+		&chat.LowUserIDDeleted,
+		&chat.HighUserID,
+		&chat.HighUserIDDeleted,
+		&chat.CreatedAt,
+	); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return false, entity.Chat{}, nil
+		}
+
+		return false, entity.Chat{}, err
+	}
+
+	return true, chat, nil
+}
+
+func (r *chatRepo) Update(ctx context.Context, chat *entity.Chat) error {
+	query := `
+	UPDATE chats 
+	SET low_user_id_deleted = $2, high_user_id_deleted = $3 
+	WHERE id = $1`
+
+	if _, err := r.db.ExecContext(ctx, query,
+		chat.ID,
+		chat.LowUserIDDeleted,
+		chat.HighUserIDDeleted); err != nil {
+		return err
+	}
+
+	return nil
+}

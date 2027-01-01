@@ -47,3 +47,25 @@ func (h *chatH) Create(ctx fiber.Ctx) error {
 
 	return response.New(ctx, fiber.StatusOK, chat)
 }
+
+func (h *chatH) Remove(ctx fiber.Ctx) error {
+	userID := ctx.Locals("userID").(int64)
+
+	req := request.ChatRemove{}
+	if err := ctx.Bind().JSON(&req); err != nil {
+		h.log.Debug(err.Error())
+		return response.NewError(ctx, entity.ErrBadRequest)
+	}
+
+	if err := h.validate.Struct(req); err != nil {
+		h.log.Debug(err.Error())
+		return response.NewError(ctx, entity.ErrBadRequest)
+	}
+
+	if err := h.chatUsecase.Remove(ctx, userID, req.ChatID); err != nil {
+		h.log.Debug(err.Error())
+		return response.NewError(ctx, err)
+	}
+
+	return response.New(ctx, fiber.StatusOK, nil)
+}

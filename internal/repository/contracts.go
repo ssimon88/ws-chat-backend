@@ -17,4 +17,8 @@ type User interface {
 
 type Chat interface {
 	Store(ctx context.Context, userID int64, chat *entity.Chat) error
+	Delete(ctx context.Context, id int64) error
+	Update(ctx context.Context, chat *entity.Chat) error
+
+	IsUser(ctx context.Context, id, userID int64) (bool, entity.Chat, error)
 }

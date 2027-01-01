@@ -45,3 +45,34 @@ func (uc *chatUC) Create(ctx context.Context, userID int64, opponentID int64) (e
 
 	return chat, nil
 }
+
+func (uc *chatUC) Remove(ctx context.Context, userID, chatID int64) error {
+	isUser, chat, err := uc.chatRepo.IsUser(ctx, chatID, userID)
+	if err != nil {
+		return err
+	}
+
+	if !isUser {
+		return fmt.Errorf("%w: your not user of chat", entity.ErrNotAcceptable)
+	}
+
+	if chat.LowUserID == userID {
+		chat.LowUserIDDeleted = true
+	} else {
+		chat.HighUserIDDeleted = true
+	}
+
+	if err := uc.chatRepo.Update(ctx, &chat); err != nil {
+		return err
+	}
+
+	if !chat.LowUserIDDeleted || !chat.HighUserIDDeleted {
+		return nil
+	}
+
+	if err := uc.chatRepo.Delete(ctx, chat.ID); err != nil {
+		return err
+	}
+
+	return nil
+}
